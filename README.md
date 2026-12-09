@@ -25,6 +25,10 @@
 > 3. Chat Rank Remover: Removes all ranks from chat.
 > 4. Chat Tag Remover: Removes all tags from chat.
 > 5. Real Name Display: Removes the custom names that player can set in chat.
+### Visuals:
+> 1. Disable Glowing Effect: Removes the glowing effect from all players, including yourself.
+> 2. Enable Personal Glowing: Keeps your own glowing effect active, while the rest of players don't have it.
+> 3. Disable Glowing Through Walls: Makes glowing still visible, but not when through walls or players.
 ### Server Messages
 > 1. Hide 'PvP Disabled'
 > 2. Hide 'Rules and ToS'
