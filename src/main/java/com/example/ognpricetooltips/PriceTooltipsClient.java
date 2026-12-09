@@ -60,6 +60,7 @@ public class PriceTooltipsClient implements ClientModInitializer {
         PriceRegistry.init();
         ChatModifier.init();
         KeybindHandler.init();
+        new CustomTimerTracker().onInitializeClient();
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             hypotheticalPriceCache.clear();

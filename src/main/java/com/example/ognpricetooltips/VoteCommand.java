@@ -12,6 +12,7 @@ public class VoteCommand {
     public static void register() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommandManager.literal("qol")
+                .then(CustomTimerCommand.getCommand())
                 .then(ClientCommandManager.literal("vote")
                     .then(ClientCommandManager.literal("complete")
                         .then(ClientCommandManager.literal("Minecraft-MP").executes(context -> completeVote(context.getSource(), "Minecraft-MP")))

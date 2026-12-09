@@ -8,6 +8,8 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ModConfig {
     public boolean enablePriceTooltips = false;
@@ -95,6 +97,41 @@ public class ModConfig {
     public boolean hideDungeonMessages = false;
     public boolean hideChatGamesMessages = false;
     public boolean hideNamemcPlayerLikes = false;
+    public boolean enableGlowingRemover = false;
+    public boolean enablePersonalGlowing = false;
+    public boolean disableGlowingThroughWalls = false;
+
+    public boolean enableCustomTimers = true;
+    public List<CustomTimer> customTimers = new ArrayList<>();
+
+    public static class CustomTimer {
+        public String name;
+        public long totalDuration;
+        public long endTime;
+        public boolean isReady;
+        public Boolean visible = true; 
+        
+        public boolean autoRestart = false;
+        public long autoRestartDelay = 0;
+        public long readySince = 0;
+        
+        public int x = 5;
+        public int y = 50;
+        public boolean rightAligned = false;
+
+        public CustomTimer(String name, long totalDuration, int x, int y) {
+            this.name = name;
+            this.totalDuration = totalDuration;
+            this.endTime = System.currentTimeMillis() + totalDuration;
+            this.isReady = false;
+            this.x = x;
+            this.y = y;
+            this.visible = true;
+            this.autoRestart = false;
+            this.autoRestartDelay = 0;
+            this.readySince = 0;
+        }
+    }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final File CONFIG_FILE = new File(FabricLoader.getInstance().getConfigDir().toFile(), "ognpricetooltips.json");
@@ -125,6 +162,10 @@ public class ModConfig {
                 ModConfig loaded = GSON.fromJson(reader, ModConfig.class);
                 if (loaded != null) {
                     if (loaded.questStyle == null) loaded.questStyle = QuestStyle.COMPACT;
+                    if (loaded.customTimers == null) loaded.customTimers = new ArrayList<>();
+                    for (CustomTimer timer : loaded.customTimers) {
+                        if (timer.visible == null) timer.visible = true;
+                    }
                     return loaded;
                 }
             } catch (IOException e) {

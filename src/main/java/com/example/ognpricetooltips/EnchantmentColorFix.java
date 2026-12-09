@@ -53,10 +53,16 @@ public class EnchantmentColorFix implements ClientModInitializer {
             List<String> sortedRunes = new ArrayList<>(RuneHighlighter.MAX_LEVELS.keySet());
             sortedRunes.sort((a, b) -> Integer.compare(b.length(), a.length()));
 
+            String itemName = stack.getName().getString();
+
             for (int i = 0; i < lines.size(); i++) {
                 Text line = lines.get(i);
                 String lineText = line.getString();
                 String originalText = lineText;
+
+                if (i == 0 || lineText.equals(itemName)) {
+                    continue;
+                }
                 
                 if (ModConfig.INSTANCE.enableHighLevelEnchantFix) {
                     Matcher matcher = LEVEL_PATTERN.matcher(lineText);
@@ -73,7 +79,7 @@ public class EnchantmentColorFix implements ClientModInitializer {
 
                 for (String runeName : sortedRunes) {
                     String normalizedRuneName = normalize(runeName);
-                    if (normalizedLine.contains(normalizedRuneName)) {
+                    if (normalizedLine.startsWith(normalizedRuneName)) {
                         matchedRune = runeName;
                         level = activeEnchants.getOrDefault(normalizedRuneName, RuneHighlighter.extractLevel(lineText));
                         break;

@@ -6,7 +6,9 @@
   "refmap": "ognpricetooltips-refmap.json",
   "client": [
     "HandledScreenMixin",
-    "ScreenMixin"
+    "ScreenMixin",
+    "ClothConfigScreenMixin",
+    "EntityGlowingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

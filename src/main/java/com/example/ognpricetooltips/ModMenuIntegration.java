@@ -183,6 +183,23 @@ public class ModMenuIntegration implements ModMenuApi {
                     announcement::setHidden));
         }
 
+        SubCategoryBuilder visuals = eb.startSubCategory(Text.literal("Visuals"))
+                .setExpanded(false);
+
+        visuals.add(toggle(eb, "Disable Glowing Effect", config.enableGlowingRemover, false,
+                "Hides the glowing outline from all players, making them appear as if they don't have the glowing effect.",
+                v -> config.enableGlowingRemover = v));
+
+        visuals.add(toggle(eb, "Enable Personal Glowing", config.enablePersonalGlowing, false,
+                "Keeps your own glowing effect active, while the rest of the players don't have it. (Requires 'Remove Glowing Effect' to be ON)",
+                v -> config.enablePersonalGlowing = v));
+
+        visuals.add(toggle(eb, "Disable Glowing Through Walls", config.disableGlowingThroughWalls, false,
+                "Makes glowing still visible, but not when through walls or players. (Requires 'Remove Glowing Effect' to be ON)",
+                v -> config.disableGlowingThroughWalls = v));
+
+        general.addEntry(visuals.build());
+
         general.addEntry(announcements.build());
 
         builder.setSavingRunnable(config::save);
@@ -197,9 +214,9 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setExpanded(false);
 
         for (HudElements.Entry entry : HudElements.ALL) {
-            hudFolder.add(toggle(eb, "Enable " + entry.name(), entry.get(),
-                    entry.tooltip(),
-                    entry::set));
+            if (!entry.name().equals("Custom Time Tracker")) {
+                hudFolder.add(toggle(eb, "Enable " + entry.name(), entry.get(), entry.tooltip(), entry::set));
+            }
         }
 
         hudFolder.add(eb.startEnumSelector(Text.literal("Quest Tracker Style"), ModConfig.QuestStyle.class, config.questStyle)
@@ -207,6 +224,107 @@ public class ModMenuIntegration implements ModMenuApi {
                 .setTooltip(wrap("Select the visual style of the OakHaven and Daily Quest Trackers."))
                 .setSaveConsumer(newValue -> config.questStyle = newValue)
                 .build());
+
+        hudFolder.add(toggle(eb, "Enable Custom Time Tracker", config.enableCustomTimers, true,
+                "Allows you to create custom countdown timers on your screen using '/qol timer'.",
+                v -> config.enableCustomTimers = v));
+
+        if (config.customTimers != null && !config.customTimers.isEmpty()) {
+            SubCategoryBuilder customTimersFolder = eb.startSubCategory(Text.literal("Active Custom Timers"))
+                    .setExpanded(true); 
+
+            for (ModConfig.CustomTimer timer : config.customTimers) {
+                SubCategoryBuilder tFolder = eb.startSubCategory(Text.literal(timer.name))
+                        .setExpanded(false);
+
+                boolean isVisible = timer.visible == null || timer.visible;
+                
+                tFolder.add(toggle(eb, "Show Timer", isVisible, true,
+                        "Turn this timer on or off. If turned off, the timer will keep counting down in the background, but won't show on your screen.",
+                        v -> timer.visible = v));
+
+                tFolder.add(toggle(eb, "Auto Restart", timer.autoRestart, false,
+                        "If enabled, the timer will automatically restart after reaching 0.",
+                        v -> timer.autoRestart = v));
+
+                tFolder.add(eb.startStrField(Text.literal("Restart Cooldown"), CustomTimerCommand.formatDurationForInput(timer.autoRestartDelay))
+                        .setDefaultValue("0s")
+                        .setTooltip(wrap("How long to wait after reaching 0 before restarting. Accepts plain seconds ('120'), short-hand ('5m', '1h 30m'), or HH:MM:SS ('01:30:00')."))
+                        .setSaveConsumer(v -> timer.autoRestartDelay = CustomTimerCommand.parseDuration(v))
+                        .build());
+
+                tFolder.add(eb.startStrField(Text.literal("Add Time"), "0s")
+                        .setDefaultValue("0s")
+                        .setTooltip(wrap("Adds time to the CURRENT countdown only (e.g., '5m'). The next time it restarts, it will use its original duration."))
+                        .setSaveConsumer(v -> {
+                            long ms = CustomTimerCommand.parseDuration(v);
+                            if (ms > 0) {
+                                timer.endTime += ms;
+                                if (timer.endTime > System.currentTimeMillis()) {
+                                    timer.isReady = false;
+                                }
+                            }
+                        }).build());
+
+                tFolder.add(eb.startStrField(Text.literal("Set Base Time"), CustomTimerCommand.formatDurationForInput(timer.totalDuration))
+                        .setDefaultValue("0s")
+                        .setTooltip(wrap("Changes the starting time for FUTURE restarts. Does not affect the current countdown."))
+                        .setSaveConsumer(v -> {
+                            long ms = CustomTimerCommand.parseDuration(v);
+                            if (ms > 0) {
+                                timer.totalDuration = ms;
+                            }
+                        }).build());
+
+                tFolder.add(toggle(eb, "Reset Timer", false, false,
+                        "Toggle this ON and hit Save to instantly reset the timer back to its base duration.",
+                        v -> {
+                            if (v) {
+                                timer.endTime = System.currentTimeMillis() + timer.totalDuration;
+                                timer.isReady = false;
+                                timer.readySince = 0;
+                            }
+                        }));
+
+                tFolder.add(toggle(eb, "Delete Timer", false, false,
+                        "Toggle this ON and hit Save to permanently delete this timer.",
+                        v -> {
+                            if (v) {
+                                ModConfig.INSTANCE.customTimers.remove(timer);
+                            }
+                        }));
+
+                customTimersFolder.add(tFolder.build());
+            }
+
+            SubCategoryBuilder createFolder = eb.startSubCategory(Text.literal("Create New Timer"))
+                    .setExpanded(false);
+
+            final String[] newName = {""};
+            final long[] newDuration = {0};
+
+            createFolder.add(eb.startStrField(Text.literal("Name"), "")
+                    .setTooltip(wrap("The name of the new timer (e.g., 'Boss Spawn')."))
+                    .setSaveConsumer(v -> newName[0] = v).build());
+
+            createFolder.add(eb.startStrField(Text.literal("Duration"), "0s")
+                    .setTooltip(wrap("The starting duration (e.g., '5m', '1h 30m', '120')."))
+                    .setSaveConsumer(v -> newDuration[0] = CustomTimerCommand.parseDuration(v)).build());
+
+            createFolder.add(toggle(eb, "Create Timer", false, false,
+                    "Toggle ON and hit Save to add the timer. You may need to reopen this menu to see it.",
+                    v -> {
+                        if (v && !newName[0].isEmpty() && newDuration[0] > 0) {
+                            boolean exists = config.customTimers.stream().anyMatch(t -> t.name.equalsIgnoreCase(newName[0]));
+                            if (!exists) {
+                                CustomTimerCommand.spawnNewTimer(newName[0], newDuration[0]);
+                            }
+                        }
+                    }));
+
+            customTimersFolder.add(createFolder.build());
+            hudFolder.add(customTimersFolder.build());
+        }
 
         general.addEntry(hudFolder.build());
 

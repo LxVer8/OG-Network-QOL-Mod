@@ -41,29 +41,94 @@ public class RuneHighlighter implements ClientModInitializer {
 
     public static final Map<String, Integer> MAX_LEVELS = new HashMap<>();
     static {
-        MAX_LEVELS.put("Bane Of Bacon", 5); MAX_LEVELS.put("Black Bucket", 1); MAX_LEVELS.put("Cubism", 5); MAX_LEVELS.put("Dolphin Master", 2);
-        MAX_LEVELS.put("Dragon Piercing", 5); MAX_LEVELS.put("Dredge", 5); MAX_LEVELS.put("End Slayer", 5); MAX_LEVELS.put("Ender Veil", 1);
-        MAX_LEVELS.put("Executioner", 5); MAX_LEVELS.put("Experience", 5); MAX_LEVELS.put("Extinguish", 10); MAX_LEVELS.put("Farmers Grace", 1);
-        MAX_LEVELS.put("Field Sweep", 5); MAX_LEVELS.put("Gills", 1); MAX_LEVELS.put("Grounded", 1); MAX_LEVELS.put("Guardian Protection", 9);
-        MAX_LEVELS.put("Guardians Wrath", 5); MAX_LEVELS.put("Hard Hat", 1); MAX_LEVELS.put("Harvest", 1); MAX_LEVELS.put("Incinerate", 1);
-        MAX_LEVELS.put("Infinite Bucket", 1); MAX_LEVELS.put("Lumberjack", 3); MAX_LEVELS.put("Maelstrom", 3); MAX_LEVELS.put("Magma Walker", 5);
-        MAX_LEVELS.put("Nocturnal", 1); MAX_LEVELS.put("Omni Omen", 5); MAX_LEVELS.put("Padding", 1); MAX_LEVELS.put("Rocket Reserve", 5);
-        MAX_LEVELS.put("Roped Arrow", 5); MAX_LEVELS.put("Tilling", 3); MAX_LEVELS.put("Web Walker", 5); MAX_LEVELS.put("Wither Piercing", 5);
-
-        MAX_LEVELS.put("Bane Of Elementals", 5); MAX_LEVELS.put("Bane Of Illager", 5); MAX_LEVELS.put("Botanist", 10); MAX_LEVELS.put("Coup de Grace", 1);
-        MAX_LEVELS.put("Dual Wield", 3); MAX_LEVELS.put("Explosive Arrow", 5); MAX_LEVELS.put("Extension", 3); MAX_LEVELS.put("Flesh Hook", 5);
-        MAX_LEVELS.put("Glide", 5); MAX_LEVELS.put("Heighten", 5); MAX_LEVELS.put("Item of Undying", 2); MAX_LEVELS.put("Longshot", 5);
-        MAX_LEVELS.put("Low Gravity", 5); MAX_LEVELS.put("Mjolnir", 5); MAX_LEVELS.put("Nutrition", 1); MAX_LEVELS.put("Psi Arrows", 1);
-        MAX_LEVELS.put("Seismic Slam", 5); MAX_LEVELS.put("Shorten", 5); MAX_LEVELS.put("Telekinesis", 1); MAX_LEVELS.put("Tunneling", 3);
-
-        MAX_LEVELS.put("Bane Of Arthropods", 10); MAX_LEVELS.put("Blast Protection", 9); MAX_LEVELS.put("Breach", 7); MAX_LEVELS.put("Density", 6);
-        MAX_LEVELS.put("Efficiency", 8); MAX_LEVELS.put("Feather Falling", 9); MAX_LEVELS.put("Fire Aspect", 2); MAX_LEVELS.put("Fire Protection", 9); MAX_LEVELS.put("Frost Walker", 10);
-        MAX_LEVELS.put("Fortune", 8); MAX_LEVELS.put("Impaling", 10); MAX_LEVELS.put("Infinity", 1); MAX_LEVELS.put("Knockback", 7);
-        MAX_LEVELS.put("Looting", 8); MAX_LEVELS.put("Loyalty", 8); MAX_LEVELS.put("Piercing", 9); MAX_LEVELS.put("Power", 8);
-        MAX_LEVELS.put("Projectile Protection", 9); MAX_LEVELS.put("Protection", 9); MAX_LEVELS.put("Punch", 8); MAX_LEVELS.put("Quick Charge", 5);
-        MAX_LEVELS.put("Respiration", 8); MAX_LEVELS.put("Riptide", 8); MAX_LEVELS.put("Sharpness", 8); MAX_LEVELS.put("Smite", 10);
-        MAX_LEVELS.put("Soul Speed", 3); MAX_LEVELS.put("Sweeping Edge", 8); MAX_LEVELS.put("Swift Sneak", 3); MAX_LEVELS.put("Thorns", 5);
-        MAX_LEVELS.put("Unbreaking", 8); MAX_LEVELS.put("Wind Burst", 3);
+        MAX_LEVELS.put("Bane Of Bacon", 5);
+        MAX_LEVELS.put("Black Bucket", 1); 
+        MAX_LEVELS.put("Cubism", 5); 
+        MAX_LEVELS.put("Dolphin Master", 2);
+        MAX_LEVELS.put("Dragon Piercing", 5); 
+        MAX_LEVELS.put("Dredge", 5); 
+        MAX_LEVELS.put("End Slayer", 5); 
+        MAX_LEVELS.put("Ender Veil", 1);
+        MAX_LEVELS.put("Executioner", 5); 
+        MAX_LEVELS.put("Experience", 5); 
+        MAX_LEVELS.put("Extinguish", 10); 
+        MAX_LEVELS.put("Farmers Grace", 1);
+        MAX_LEVELS.put("Field Sweep", 5); 
+        MAX_LEVELS.put("Gills", 1); 
+        MAX_LEVELS.put("Grounded", 1); 
+        MAX_LEVELS.put("Guardian Protection", 9);
+        MAX_LEVELS.put("Guardians Wrath", 5); 
+        MAX_LEVELS.put("Hard Hat", 1); 
+        MAX_LEVELS.put("Harvest", 1); 
+        MAX_LEVELS.put("Incinerate", 1);
+        MAX_LEVELS.put("Infinite Bucket", 1); 
+        MAX_LEVELS.put("Lumberjack", 3); 
+        MAX_LEVELS.put("Maelstrom", 3); 
+        MAX_LEVELS.put("Magma Walker", 5);
+        MAX_LEVELS.put("Nocturnal", 1); 
+        MAX_LEVELS.put("Omni Omen", 5); 
+        MAX_LEVELS.put("Padding", 1); 
+        MAX_LEVELS.put("Rocket Reserve", 5);
+        MAX_LEVELS.put("Roped Arrow", 5); 
+        MAX_LEVELS.put("Tilling", 3); 
+        MAX_LEVELS.put("Web Walker", 5); 
+        MAX_LEVELS.put("Wither Piercing", 5);
+        MAX_LEVELS.put("Bane Of Elementals", 5); 
+        MAX_LEVELS.put("Bane Of Illager", 5); 
+        MAX_LEVELS.put("Botanist", 10); 
+        MAX_LEVELS.put("Coup de Grace", 1);
+        MAX_LEVELS.put("Dual Wield", 3); 
+        MAX_LEVELS.put("Explosive Arrow", 5); 
+        MAX_LEVELS.put("Extension", 3); 
+        MAX_LEVELS.put("Flesh Hook", 5);
+        MAX_LEVELS.put("Glide", 5); 
+        MAX_LEVELS.put("Heighten", 5); 
+        MAX_LEVELS.put("Item of Undying", 2); 
+        MAX_LEVELS.put("Longshot", 5);
+        MAX_LEVELS.put("Low Gravity", 5); 
+        MAX_LEVELS.put("Mjolnir", 5); 
+        MAX_LEVELS.put("Nutrition", 1); 
+        MAX_LEVELS.put("Psi Arrows", 1);
+        MAX_LEVELS.put("Seismic Slam", 5); 
+        MAX_LEVELS.put("Shorten", 5); 
+        MAX_LEVELS.put("Telekinesis", 1); 
+        MAX_LEVELS.put("Tunneling", 3);
+        MAX_LEVELS.put("Bane Of Arthropods", 10); 
+        MAX_LEVELS.put("Blast Protection", 9); 
+        MAX_LEVELS.put("Breach", 7); 
+        MAX_LEVELS.put("Density", 6);
+        MAX_LEVELS.put("Efficiency", 8); 
+        MAX_LEVELS.put("Feather Falling", 9); 
+        MAX_LEVELS.put("Fire Aspect", 2); 
+        MAX_LEVELS.put("Fire Protection", 9); 
+        MAX_LEVELS.put("Frost Walker", 10);
+        MAX_LEVELS.put("Fortune", 8); 
+        MAX_LEVELS.put("Impaling", 10); 
+        MAX_LEVELS.put("Infinity", 1); 
+        MAX_LEVELS.put("Knockback", 7);
+        MAX_LEVELS.put("Looting", 8); 
+        MAX_LEVELS.put("Loyalty", 8); 
+        MAX_LEVELS.put("Piercing", 9); 
+        MAX_LEVELS.put("Power", 8);
+        MAX_LEVELS.put("Projectile Protection", 9); 
+        MAX_LEVELS.put("Protection", 9); 
+        MAX_LEVELS.put("Punch", 8); 
+        MAX_LEVELS.put("Quick Charge", 5);
+        MAX_LEVELS.put("Respiration", 8); 
+        MAX_LEVELS.put("Riptide", 8); 
+        MAX_LEVELS.put("Sharpness", 8); 
+        MAX_LEVELS.put("Smite", 10);
+        MAX_LEVELS.put("Soul Speed", 3); 
+        MAX_LEVELS.put("Sweeping Edge", 8); 
+        MAX_LEVELS.put("Swift Sneak", 3); 
+        MAX_LEVELS.put("Thorns", 5);
+        MAX_LEVELS.put("Unbreaking", 8); 
+        MAX_LEVELS.put("Wind Burst", 3);
+        MAX_LEVELS.put("Flame", 2);
+        MAX_LEVELS.put("Lure", 3);
+        MAX_LEVELS.put("Luck of the Sea", 3);
+        MAX_LEVELS.put("Multishot", 1);
+        MAX_LEVELS.put("Lunge", 3);
     }
 
     @Override
@@ -106,7 +171,7 @@ public class RuneHighlighter implements ClientModInitializer {
         }
     }
 
-    private static void drawRune(DrawContext context, ItemStack stack, int x, int y, MinecraftClient client) {
+    public static void drawRune(DrawContext context, ItemStack stack, int x, int y, MinecraftClient client) {
         if (stack.getItem() != Items.PAPER) return;
         if (stack.get(DataComponentTypes.CUSTOM_NAME) == null) return;
 
@@ -238,6 +303,12 @@ public class RuneHighlighter implements ClientModInitializer {
             case "thorns" -> level >= 2 ? "CELESTIAL" : "COMMON";
             case "unbreaking" -> level >= 6 ? "CELESTIAL" : level >= 4 ? "LEGENDARY" : level >= 3 ? "RARE" : "COMMON";
             case "wind burst" -> level >= 1 ? "CELESTIAL" : "COMMON";
+            case "multishot" -> level >= 1 ? "CELESTIAL" : "COMMON";
+            case "lunge" -> level >= 3 ? "CELESTIAL" : "COMMON";
+            case "fire aspect" -> level >= 2 ? "CELESTIAL" : "COMMON";
+            case "flame" -> level >= 2 ? "CELESTIAL" : "COMMON";
+            case "lure" -> level >= 3 ? "CELESTIAL" : "COMMON";
+            case "luck of the sea" -> level >= 3 ? "CELESTIAL" : "COMMON";
             default -> "COMMON";
         };
     }

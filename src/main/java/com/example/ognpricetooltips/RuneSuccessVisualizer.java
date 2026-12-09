@@ -55,6 +55,14 @@ public class RuneSuccessVisualizer implements ClientModInitializer {
 
         ItemStack cursorStack = screen.getScreenHandler().getCursorStack();
         if (!cursorStack.isEmpty()) {
+            context.drawItem(cursorStack, mouseX - 8, mouseY - 8);
+            
+            if (ModConfig.INSTANCE.enableRuneLevelVisualizer || ModConfig.INSTANCE.enableRuneTypeVisualizer) {
+                RuneHighlighter.drawRune(context, cursorStack, mouseX - 8, mouseY - 8, client);
+            }
+            
+            context.drawStackOverlay(client.textRenderer, cursorStack, mouseX - 8, mouseY - 8);
+            
             drawSuccessBar(context, cursorStack, mouseX - 8, mouseY - 8, client);
         }
     }

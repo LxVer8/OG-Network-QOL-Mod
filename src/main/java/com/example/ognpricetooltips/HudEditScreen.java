@@ -22,6 +22,7 @@ public class HudEditScreen extends Screen {
     private boolean draggingOakHavenFlight = false;
     private boolean draggingQuest = false;
     private boolean draggingDaily = false;
+    private ModConfig.CustomTimer draggingCustomTimer = null;
 
     private int dragOffsetX = 0;
     private int dragOffsetY = 0;
@@ -53,7 +54,7 @@ public class HudEditScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Done"), button -> {
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("Save"), button -> {
             ModConfig.INSTANCE.save();
             MinecraftClient.getInstance().setScreen(parent);
         }).dimensions(this.width / 2 - 50, this.height - 30, 100, 20).build());
@@ -75,6 +76,17 @@ public class HudEditScreen extends Screen {
             ModConfig.INSTANCE.chatGamesRightAligned = false;
             ModConfig.INSTANCE.seismicSlamRightAligned = false;
             ModConfig.INSTANCE.oakhavenFlightRightAligned = false;
+            
+            int screenWidth = MinecraftClient.getInstance().getWindow().getScaledWidth();
+            int screenHeight = MinecraftClient.getInstance().getWindow().getScaledHeight();
+            int startY = screenHeight - 40;
+            for (ModConfig.CustomTimer timer : ModConfig.INSTANCE.customTimers) {
+                timer.x = screenWidth - 5;
+                timer.y = startY;
+                timer.rightAligned = true;
+                startY -= 12;
+            }
+            ModConfig.INSTANCE.save();
         }).dimensions(this.width / 2 - 100, 10, 200, 20).build());
 
         eyeButton = this.addDrawableChild(ButtonWidget.builder(Text.empty(), button -> {
@@ -140,27 +152,37 @@ public class HudEditScreen extends Screen {
             drawBox(context, ModConfig.INSTANCE.dailyQuestX, ModConfig.INSTANCE.dailyQuestY, DAILY_WIDTH, DailyQuestTracker.getHeight(), draggingDaily);
         }
 
+        if (ModConfig.INSTANCE.enableCustomTimers) {
+            for (ModConfig.CustomTimer timer : ModConfig.INSTANCE.customTimers) {
+                int w = CustomTimerTracker.getWidth(client, timer);
+                int drawX = timer.rightAligned ? timer.x - w : timer.x;
+                drawBox(context, drawX, timer.y, w, CustomTimerTracker.HEIGHT, draggingCustomTimer == timer);
+            }
+        }
+
         if (ModConfig.INSTANCE.enableVoteTracker) {
-            VoteTracker.render(context, client, ModConfig.INSTANCE.voteTrackerX, ModConfig.INSTANCE.voteTrackerY,
-                    ModConfig.INSTANCE.voteTrackerRightAligned);
+            VoteTracker.render(context, client, ModConfig.INSTANCE.voteTrackerX, ModConfig.INSTANCE.voteTrackerY, ModConfig.INSTANCE.voteTrackerRightAligned);
         }
         if (ModConfig.INSTANCE.enableChatGamesTracker) {
-            ChatGamesTracker.render(context, client, ModConfig.INSTANCE.chatGamesX, ModConfig.INSTANCE.chatGamesY,
-                    ModConfig.INSTANCE.chatGamesRightAligned);
+            ChatGamesTracker.render(context, client, ModConfig.INSTANCE.chatGamesX, ModConfig.INSTANCE.chatGamesY, ModConfig.INSTANCE.chatGamesRightAligned);
         }
         if (ModConfig.INSTANCE.enableSeismicSlamTimer) {
-            SeismicSlamTracker.render(context, client, ModConfig.INSTANCE.seismicSlamX, ModConfig.INSTANCE.seismicSlamY,
-                    ModConfig.INSTANCE.seismicSlamRightAligned, true);
+            SeismicSlamTracker.render(context, client, ModConfig.INSTANCE.seismicSlamX, ModConfig.INSTANCE.seismicSlamY, ModConfig.INSTANCE.seismicSlamRightAligned, true);
         }
         if (ModConfig.INSTANCE.enableOakHavenFlight) {
-            OakHavenFlightTracker.render(context, client, ModConfig.INSTANCE.oakhavenFlightX, ModConfig.INSTANCE.oakhavenFlightY,
-                    ModConfig.INSTANCE.oakhavenFlightRightAligned, true);
+            OakHavenFlightTracker.render(context, client, ModConfig.INSTANCE.oakhavenFlightX, ModConfig.INSTANCE.oakhavenFlightY, ModConfig.INSTANCE.oakhavenFlightRightAligned, true);
         }
         if (ModConfig.INSTANCE.questTrackerActive()) {
             OakHavenQuestTracker.render(context, client, ModConfig.INSTANCE.questTrackerX, ModConfig.INSTANCE.questTrackerY);
         }
         if (ModConfig.INSTANCE.enableDailyQuestTracker) {
             DailyQuestTracker.render(context, client, ModConfig.INSTANCE.dailyQuestX, ModConfig.INSTANCE.dailyQuestY);
+        }
+
+        if (ModConfig.INSTANCE.enableCustomTimers) {
+            for (ModConfig.CustomTimer timer : ModConfig.INSTANCE.customTimers) {
+                CustomTimerTracker.renderTimer(context, client, timer, timer.x, timer.y, timer.rightAligned);
+            }
         }
 
         if (eyeOpen) {
@@ -179,6 +201,7 @@ public class HudEditScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        super.renderBackground(context, mouseX, mouseY, delta);
     }
 
     private void drawEyeIcon(DrawContext context) {
@@ -193,19 +216,14 @@ public class HudEditScreen extends Screen {
 
     private void drawFlipHint(DrawContext context) {
         String hint = "Right click to flip";
-
         int buttonLeft = this.width / 2 - 100;
         int available = buttonLeft - 6 - 4;
         int textWidth = this.textRenderer.getWidth(hint);
-
         float scale = Math.min(1.5f, available / (float) textWidth);
         if (scale < 0.4f) return;
-
         float x = buttonLeft - 6 - textWidth * scale;
         float y = 10 + (20 - 9 * scale) / 2f;
-
         context.fill((int) x - 3, (int) y - 2, (int) (x + textWidth * scale) + 3, (int) (y + 9 * scale) + 2, 0x99000000);
-
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(x, y);
         context.getMatrices().scale(scale, scale);
@@ -247,72 +265,46 @@ public class HudEditScreen extends Screen {
         boolean overDaily = ModConfig.INSTANCE.enableDailyQuestTracker
                 && isHovered(mouseX, mouseY, ModConfig.INSTANCE.dailyQuestX, ModConfig.INSTANCE.dailyQuestY, DAILY_WIDTH, DailyQuestTracker.getHeight());
 
+        ModConfig.CustomTimer overCustom = null;
+        if (ModConfig.INSTANCE.enableCustomTimers) {
+            for (ModConfig.CustomTimer timer : ModConfig.INSTANCE.customTimers) {
+                int w = CustomTimerTracker.getWidth(MinecraftClient.getInstance(), timer);
+                int drawX = timer.rightAligned ? timer.x - w : timer.x;
+                if (isHovered(mouseX, mouseY, drawX, timer.y, w, CustomTimerTracker.HEIGHT)) {
+                    overCustom = timer;
+                    break;
+                }
+            }
+        }
+
         if (click.button() == 0) {
             if (inPanel) {
                 return clearFocus(super.mouseClicked(click, doubled));
             }
 
-            if (overVote) {
+            if (overVote) { this.setFocused(null); draggingVote = true; dragOffsetX = (int) mouseX - ModConfig.INSTANCE.voteTrackerX; dragOffsetY = (int) mouseY - ModConfig.INSTANCE.voteTrackerY; return true; }
+            if (overChat) { this.setFocused(null); draggingChat = true; dragOffsetX = (int) mouseX - ModConfig.INSTANCE.chatGamesX; dragOffsetY = (int) mouseY - ModConfig.INSTANCE.chatGamesY; return true; }
+            if (overSeismic) { this.setFocused(null); draggingSeismic = true; dragOffsetX = (int) mouseX - ModConfig.INSTANCE.seismicSlamX; dragOffsetY = (int) mouseY - ModConfig.INSTANCE.seismicSlamY; return true; }
+            if (overFlight) { this.setFocused(null); draggingOakHavenFlight = true; dragOffsetX = (int) mouseX - ModConfig.INSTANCE.oakhavenFlightX; dragOffsetY = (int) mouseY - ModConfig.INSTANCE.oakhavenFlightY; return true; }
+            if (overQuest) { this.setFocused(null); draggingQuest = true; dragOffsetX = (int) mouseX - ModConfig.INSTANCE.questTrackerX; dragOffsetY = (int) mouseY - ModConfig.INSTANCE.questTrackerY; return true; }
+            if (overDaily) { this.setFocused(null); draggingDaily = true; dragOffsetX = (int) mouseX - ModConfig.INSTANCE.dailyQuestX; dragOffsetY = (int) mouseY - ModConfig.INSTANCE.dailyQuestY; return true; }
+            
+            if (overCustom != null) {
                 this.setFocused(null);
-                draggingVote = true;
-                dragOffsetX = (int) mouseX - ModConfig.INSTANCE.voteTrackerX;
-                dragOffsetY = (int) mouseY - ModConfig.INSTANCE.voteTrackerY;
-                return true;
-            }
-            if (overChat) {
-                this.setFocused(null);
-                draggingChat = true;
-                dragOffsetX = (int) mouseX - ModConfig.INSTANCE.chatGamesX;
-                dragOffsetY = (int) mouseY - ModConfig.INSTANCE.chatGamesY;
-                return true;
-            }
-            if (overSeismic) {
-                this.setFocused(null);
-                draggingSeismic = true;
-                dragOffsetX = (int) mouseX - ModConfig.INSTANCE.seismicSlamX;
-                dragOffsetY = (int) mouseY - ModConfig.INSTANCE.seismicSlamY;
-                return true;
-            }
-            if (overFlight) {
-                this.setFocused(null);
-                draggingOakHavenFlight = true;
-                dragOffsetX = (int) mouseX - ModConfig.INSTANCE.oakhavenFlightX;
-                dragOffsetY = (int) mouseY - ModConfig.INSTANCE.oakhavenFlightY;
-                return true;
-            }
-            if (overQuest) {
-                this.setFocused(null);
-                draggingQuest = true;
-                dragOffsetX = (int) mouseX - ModConfig.INSTANCE.questTrackerX;
-                dragOffsetY = (int) mouseY - ModConfig.INSTANCE.questTrackerY;
-                return true;
-            }
-            if (overDaily) {
-                this.setFocused(null);
-                draggingDaily = true;
-                dragOffsetX = (int) mouseX - ModConfig.INSTANCE.dailyQuestX;
-                dragOffsetY = (int) mouseY - ModConfig.INSTANCE.dailyQuestY;
+                draggingCustomTimer = overCustom;
+                dragOffsetX = (int) mouseX - overCustom.x;
+                dragOffsetY = (int) mouseY - overCustom.y;
                 return true;
             }
         } else if (click.button() == 1 && !inPanel) {
             this.setFocused(null);
-            if (overVote) {
-                ModConfig.INSTANCE.voteTrackerRightAligned = !ModConfig.INSTANCE.voteTrackerRightAligned;
-                ModConfig.INSTANCE.save();
-                return true;
-            }
-            if (overChat) {
-                ModConfig.INSTANCE.chatGamesRightAligned = !ModConfig.INSTANCE.chatGamesRightAligned;
-                ModConfig.INSTANCE.save();
-                return true;
-            }
-            if (overSeismic) {
-                ModConfig.INSTANCE.seismicSlamRightAligned = !ModConfig.INSTANCE.seismicSlamRightAligned;
-                ModConfig.INSTANCE.save();
-                return true;
-            }
-            if (overFlight) {
-                ModConfig.INSTANCE.oakhavenFlightRightAligned = !ModConfig.INSTANCE.oakhavenFlightRightAligned;
+            if (overVote) { ModConfig.INSTANCE.voteTrackerRightAligned = !ModConfig.INSTANCE.voteTrackerRightAligned; ModConfig.INSTANCE.save(); return true; }
+            if (overChat) { ModConfig.INSTANCE.chatGamesRightAligned = !ModConfig.INSTANCE.chatGamesRightAligned; ModConfig.INSTANCE.save(); return true; }
+            if (overSeismic) { ModConfig.INSTANCE.seismicSlamRightAligned = !ModConfig.INSTANCE.seismicSlamRightAligned; ModConfig.INSTANCE.save(); return true; }
+            if (overFlight) { ModConfig.INSTANCE.oakhavenFlightRightAligned = !ModConfig.INSTANCE.oakhavenFlightRightAligned; ModConfig.INSTANCE.save(); return true; }
+            
+            if (overCustom != null) {
+                overCustom.rightAligned = !overCustom.rightAligned;
                 ModConfig.INSTANCE.save();
                 return true;
             }
@@ -325,34 +317,16 @@ public class HudEditScreen extends Screen {
         double mouseX = click.x();
         double mouseY = click.y();
 
-        if (draggingVote) {
-            ModConfig.INSTANCE.voteTrackerX = (int) mouseX - dragOffsetX;
-            ModConfig.INSTANCE.voteTrackerY = (int) mouseY - dragOffsetY;
-            return true;
-        }
-        if (draggingChat) {
-            ModConfig.INSTANCE.chatGamesX = (int) mouseX - dragOffsetX;
-            ModConfig.INSTANCE.chatGamesY = (int) mouseY - dragOffsetY;
-            return true;
-        }
-        if (draggingSeismic) {
-            ModConfig.INSTANCE.seismicSlamX = (int) mouseX - dragOffsetX;
-            ModConfig.INSTANCE.seismicSlamY = (int) mouseY - dragOffsetY;
-            return true;
-        }
-        if (draggingOakHavenFlight) {
-            ModConfig.INSTANCE.oakhavenFlightX = (int) mouseX - dragOffsetX;
-            ModConfig.INSTANCE.oakhavenFlightY = (int) mouseY - dragOffsetY;
-            return true;
-        }
-        if (draggingQuest) {
-            ModConfig.INSTANCE.questTrackerX = (int) mouseX - dragOffsetX;
-            ModConfig.INSTANCE.questTrackerY = (int) mouseY - dragOffsetY;
-            return true;
-        }
-        if (draggingDaily) {
-            ModConfig.INSTANCE.dailyQuestX = (int) mouseX - dragOffsetX;
-            ModConfig.INSTANCE.dailyQuestY = (int) mouseY - dragOffsetY;
+        if (draggingVote) { ModConfig.INSTANCE.voteTrackerX = (int) mouseX - dragOffsetX; ModConfig.INSTANCE.voteTrackerY = (int) mouseY - dragOffsetY; return true; }
+        if (draggingChat) { ModConfig.INSTANCE.chatGamesX = (int) mouseX - dragOffsetX; ModConfig.INSTANCE.chatGamesY = (int) mouseY - dragOffsetY; return true; }
+        if (draggingSeismic) { ModConfig.INSTANCE.seismicSlamX = (int) mouseX - dragOffsetX; ModConfig.INSTANCE.seismicSlamY = (int) mouseY - dragOffsetY; return true; }
+        if (draggingOakHavenFlight) { ModConfig.INSTANCE.oakhavenFlightX = (int) mouseX - dragOffsetX; ModConfig.INSTANCE.oakhavenFlightY = (int) mouseY - dragOffsetY; return true; }
+        if (draggingQuest) { ModConfig.INSTANCE.questTrackerX = (int) mouseX - dragOffsetX; ModConfig.INSTANCE.questTrackerY = (int) mouseY - dragOffsetY; return true; }
+        if (draggingDaily) { ModConfig.INSTANCE.dailyQuestX = (int) mouseX - dragOffsetX; ModConfig.INSTANCE.dailyQuestY = (int) mouseY - dragOffsetY; return true; }
+        
+        if (draggingCustomTimer != null) {
+            draggingCustomTimer.x = (int) mouseX - dragOffsetX;
+            draggingCustomTimer.y = (int) mouseY - dragOffsetY;
             return true;
         }
         return super.mouseDragged(click, offsetX, offsetY);
@@ -367,6 +341,10 @@ public class HudEditScreen extends Screen {
             draggingOakHavenFlight = false;
             draggingQuest = false;
             draggingDaily = false;
+            if (draggingCustomTimer != null) {
+                draggingCustomTimer = null;
+                ModConfig.INSTANCE.save();
+            }
         }
         return super.mouseReleased(click);
     }

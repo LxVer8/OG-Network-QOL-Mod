@@ -51,6 +51,10 @@ public class HudElements {
             new Entry("Daily Quest Tracker",
                     "Shows your pending Daily Quests and their progress. Open /quests once so it can read them. Appears everywhere except OakHaven.",
                     () -> ModConfig.INSTANCE.enableDailyQuestTracker,
-                    v -> ModConfig.INSTANCE.enableDailyQuestTracker = v)
+                    v -> ModConfig.INSTANCE.enableDailyQuestTracker = v),
+                new Entry("Custom Time Tracker",
+                    "Allows you to create custom countdown timers on your screen using '/qol timer'.",
+                    () -> ModConfig.INSTANCE.enableCustomTimers,
+                    v -> ModConfig.INSTANCE.enableCustomTimers = v)
     );
 }
